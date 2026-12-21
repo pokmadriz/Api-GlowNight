@@ -30,7 +30,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 70px;
+  scroll-padding-top: 76px;
 }
 
 body {
@@ -38,6 +38,7 @@ body {
   color: var(--text);
   font-family: var(--font);
   line-height: 1.5;
+  overflow-x: hidden;
 }
 
 img {
@@ -55,16 +56,29 @@ a {
   left: -9999px;
 }
 
+/* Tipografía display con peso 700 para evitar descendentes recortados (g, p, q, y) */
 h1,
 h2,
-h3,
-.logo {
+h3 {
   font-family: var(--display);
+  font-weight: 700;
 }
 
 /* --------------------------------------------------------------------------
-   3. Cabecera fija y menú de navegación responsive
+   3. Barra de progreso de scroll, cabecera fija y navegación responsive
    -------------------------------------------------------------------------- */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  z-index: 90;
+  background: linear-gradient(90deg, var(--pink), var(--violet), var(--gold));
+  box-shadow: 0 0 12px rgba(255, 61, 154, 0.7);
+  transition: width 0.08s linear;
+}
+
 .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -73,8 +87,17 @@ h3,
   justify-content: space-between;
   align-items: center;
   padding: 0.9rem 1.2rem;
-  background: rgba(11, 7, 22, 0.85);
+  background: rgba(11, 7, 22, 0.72);
   backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, padding 0.3s ease;
+}
+
+.site-header.is-scrolled {
+  background: rgba(11, 7, 22, 0.94);
+  border-bottom-color: rgba(139, 92, 246, 0.25);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  padding: 0.7rem 1.2rem;
 }
 
 .logo {
@@ -85,7 +108,7 @@ h3,
   padding: 0.08em 0.06em 0.14em;
   font-family: var(--font);
   font-size: 1.7rem;
-  line-height: 1.4;
+  line-height: 1.3;
   font-weight: 800;
   text-decoration: none;
 }
@@ -106,7 +129,7 @@ h3,
   width: 26px;
   height: 2px;
   background: var(--text);
-  transition: 0.3s;
+  transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
 .menu-btn.open span:nth-child(1) {
@@ -131,23 +154,43 @@ h3,
   background: var(--bg2);
   padding: 1rem 1.2rem;
   gap: 0.8rem;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.2);
 }
 
 .main-nav a {
+  position: relative;
   white-space: nowrap;
   line-height: 1.5;
-  padding-block: 0.08em;
+  padding-block: 0.15em;
   font-size: 1.05rem;
   text-decoration: none;
   color: var(--muted);
+  transition: color 0.25s ease;
+}
+
+.main-nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--pink), var(--violet));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
 }
 
 .main-nav a:hover {
-  color: var(--pink);
+  color: var(--text);
+}
+
+.main-nav a:hover::after {
+  transform: scaleX(1);
 }
 
 /* --------------------------------------------------------------------------
-   4. Hero principal
+   4. Hero principal y subtítulo animado (Typed.js)
    -------------------------------------------------------------------------- */
 .hero {
   min-height: 100svh;
@@ -162,14 +205,14 @@ h3,
 .hero-text {
   position: relative;
   z-index: 1;
-  max-width: 640px;
+  max-width: 660px;
 }
 
 .hero h1 {
-  font-size: clamp(2.8rem, 10vw, 6rem);
-  line-height: 1;
-  margin: 0.6rem 0 1rem;
-  font-weight: 800;
+  font-size: clamp(2.8rem, 9vw, 5.6rem);
+  line-height: 1.08;
+  padding-bottom: 0.08em;
+  margin: 0.6rem 0 0.8rem;
 }
 
 .hero em {
@@ -180,16 +223,29 @@ h3,
   color: transparent;
 }
 
-.hero p {
+.hero-typed {
+  min-height: 1.7em;
+  font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+  font-weight: 500;
+  color: var(--gold);
+  margin-bottom: 0.8rem;
+}
+
+.typed-cursor {
+  color: var(--pink);
+  font-weight: 700;
+}
+
+.hero p:not(.eyebrow):not(.hero-typed) {
   color: var(--muted);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.6rem;
 }
 
 .eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.2em;
   font-size: 0.75rem;
-  color: var(--gold) !important;
+  color: var(--gold);
 }
 
 .hero-orb {
@@ -203,10 +259,22 @@ h3,
   animation: glow 6s ease-in-out infinite alternate;
 }
 
+.hero-orb-pink {
+  width: 48vmax;
+  height: 48vmax;
+  right: auto;
+  left: -24vmax;
+  top: auto;
+  bottom: -20vmax;
+  background: radial-gradient(circle, var(--pink), transparent 62%);
+  opacity: 0.24;
+  animation-duration: 8s;
+}
+
 @keyframes glow {
   to {
     transform: scale(1.15);
-    opacity: 0.8;
+    opacity: 0.78;
   }
 }
 
@@ -224,17 +292,27 @@ h3,
   text-decoration: none;
   display: inline-block;
   box-shadow: 0 0 24px rgba(255, 61, 154, 0.35);
-  transition: transform 0.2s;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .btn:hover {
   transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(255, 61, 154, 0.55);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .btn.ghost {
   background: none;
   border: 1.5px solid var(--pink);
   box-shadow: none;
+}
+
+.btn.ghost:hover {
+  background: rgba(255, 61, 154, 0.14);
+  box-shadow: 0 0 20px rgba(255, 61, 154, 0.25);
 }
 
 .section {
@@ -254,17 +332,13 @@ h3,
 }
 
 .section-head {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.6rem;
 }
 
 .section-head h2 {
-  font-size: clamp(1.8rem, 5vw, 2.8rem);
-  line-height: 2;
-  padding-bottom: 0;
-}
-
-#catalogo .section-head h2 {
-  transform: translateY(-0.3em);
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+  line-height: 1.22;
+  padding-bottom: 0.14em;
 }
 
 .section-head p {
@@ -272,7 +346,7 @@ h3,
 }
 
 /* --------------------------------------------------------------------------
-   6. Generador de look y tarjetas de producto
+   6. Generador de look y tarjetas de producto (con microinteracciones CSS3)
    -------------------------------------------------------------------------- */
 .look-actions {
   display: flex;
@@ -300,13 +374,20 @@ h3,
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border: 1px solid transparent;
-  transition: 0.3s;
+  border: 1px solid rgba(139, 92, 246, 0.14);
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.slot:hover,
+.card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 61, 154, 0.45);
+  box-shadow: 0 14px 30px rgba(255, 61, 154, 0.16);
 }
 
 .slot.locked {
   border-color: var(--gold);
-  box-shadow: 0 0 20px rgba(245, 210, 138, 0.25);
+  box-shadow: 0 0 22px rgba(245, 210, 138, 0.28);
 }
 
 .slot.pulse {
@@ -324,7 +405,12 @@ h3,
   text-transform: uppercase;
   letter-spacing: 0.15em;
   color: var(--gold);
-  padding: 0.6rem 0.8rem 0;
+  padding: 0.6rem 0.8rem 0.35rem;
+}
+
+.img-wrap {
+  overflow: hidden;
+  background: #2a1d4d;
 }
 
 .slot img,
@@ -334,21 +420,28 @@ h3,
   width: 100%;
   background: #2a1d4d;
   cursor: pointer;
+  transition: transform 0.38s ease;
+}
+
+.slot:hover .img-wrap img,
+.card:hover .img-wrap img {
+  transform: scale(1.06);
 }
 
 .slot-info,
 .card-info {
-  padding: 0.7rem 0.8rem;
+  padding: 0.75rem 0.85rem;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.35rem;
   flex: 1;
 }
 
 .slot-info h3,
 .card-info h3 {
-  font-size: 0.9rem;
-  line-height: 1.25;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  padding-bottom: 0.06em;
 }
 
 .price {
@@ -376,13 +469,19 @@ h3,
   color: var(--text);
   border: 1px solid #3a2a63;
   border-radius: 10px;
-  padding: 0.4rem;
+  padding: 0.45rem;
   cursor: pointer;
   font: 500 0.8rem var(--font);
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
 }
 
 .mini:hover {
   border-color: var(--pink);
+  background: rgba(255, 61, 154, 0.14);
+}
+
+.mini:active {
+  transform: scale(0.97);
 }
 
 /* --------------------------------------------------------------------------
@@ -436,7 +535,8 @@ h3,
    8. Carrusel de destacados (Swiper)
    -------------------------------------------------------------------------- */
 .swiper {
-  padding-bottom: 2.5rem;
+  padding-top: 0.4rem;
+  padding-bottom: 2.6rem;
 }
 
 .swiper-slide {
@@ -469,11 +569,13 @@ h3,
   border-radius: 99px;
   padding: 0.8rem 1.2rem;
   font: 1rem var(--font);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .search input:focus {
   outline: 0;
   border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(255, 61, 154, 0.18);
 }
 
 .chips {
@@ -493,11 +595,18 @@ h3,
   padding: 0.45rem 1rem;
   cursor: pointer;
   font: 500 0.9rem var(--font);
+  transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
+}
+
+.chip:hover {
+  border-color: var(--pink);
+  transform: translateY(-1px);
 }
 
 .chip.active {
   background: var(--pink);
   border-color: var(--pink);
+  box-shadow: 0 0 18px rgba(255, 61, 154, 0.4);
 }
 
 .grid {
@@ -534,6 +643,11 @@ h3,
   cursor: pointer;
   display: flex;
   justify-content: space-between;
+  transition: color 0.2s ease;
+}
+
+.acc-btn:hover {
+  color: var(--gold);
 }
 
 .acc-btn::after {
@@ -552,7 +666,7 @@ h3,
 }
 
 /* --------------------------------------------------------------------------
-   11. Pie de página
+   11. Pie de página y botón flotante "Volver arriba"
    -------------------------------------------------------------------------- */
 .site-footer {
   text-align: center;
@@ -560,6 +674,31 @@ h3,
   color: var(--muted);
   font-size: 0.85rem;
   border-top: 1px solid #2a1d4d;
+}
+
+.back-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 61, 154, 0.55);
+  background: rgba(21, 13, 40, 0.88);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(255, 61, 154, 0.28);
+  transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.back-top:hover {
+  background: var(--pink);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(255, 61, 154, 0.5);
 }
 
 /* --------------------------------------------------------------------------
@@ -585,6 +724,7 @@ h3,
   overflow: auto;
   padding: 1.2rem;
   position: relative;
+  border: 1px solid rgba(139, 92, 246, 0.28);
 }
 
 .modal-close {
@@ -611,6 +751,11 @@ h3,
   object-fit: cover;
 }
 
+.detail h2 {
+  line-height: 1.22;
+  padding-bottom: 0.12em;
+}
+
 .detail-cat {
   padding: 0;
 }
@@ -635,6 +780,7 @@ h3,
   border-radius: 8px;
   cursor: pointer;
   opacity: 0.7;
+  transition: opacity 0.2s ease;
 }
 
 .thumbs img:hover {
@@ -655,6 +801,7 @@ h3,
   padding: 0.4rem 0.6rem;
   cursor: pointer;
   font: 700 0.9rem var(--font);
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .tab.active {
@@ -704,6 +851,7 @@ h3,
     position: static;
     flex-direction: row;
     background: none;
+    border-bottom: 0;
     padding: 0;
     gap: 1.6rem;
   }
