@@ -6,10 +6,10 @@
   <title>GlowNight · Tu look perfecto para salir de fiesta</title>
   <meta name="description" content="GlowNight crea el look de fiesta perfecto con prendas y accesorios reales de mujer.">
 
-  <!-- Tipografías Google Fonts -->
+  <!-- Tipografías Google Fonts (Syne 600/700 evita el recorte de descendentes de 800) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@600;700&display=swap" rel="stylesheet">
 
   <!-- Librerías externas CSS: AOS y Swiper -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
@@ -20,8 +20,11 @@
 </head>
 <body>
 
+  <!-- Barra de progreso de scroll fija en la parte superior -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
   <!-- Cabecera fija y menú de navegación responsive -->
-  <header class="site-header">
+  <header class="site-header" id="site-header">
     <a class="logo" href="#inicio">Glow<span>Night</span></a>
     <button type="button" class="menu-btn" aria-label="Abrir menú" aria-expanded="false">
       <span></span>
@@ -43,10 +46,14 @@
       <div class="hero-text" data-aos="fade-up">
         <p class="eyebrow">Stylist de noche · datos en vivo</p>
         <h1>Esta noche, <em>brilla</em>.</h1>
+        <p class="hero-typed" aria-live="polite">
+          <span id="typed-text">Looks de fiesta en segundos</span>
+        </p>
         <p>Vestidos, zapatos, bolsos y joyas reales. Pulsa un botón y GlowNight monta tu look completo.</p>
         <a class="btn" href="#look">Crear mi look</a>
       </div>
       <div class="hero-orb" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-pink" aria-hidden="true"></div>
     </section>
 
     <!-- Sección Generador de Look -->
@@ -55,7 +62,7 @@
         <h2>Tu look perfecto</h2>
         <p>Bloquea 🔒 lo que te encanta y vuelve a generar el resto.</p>
       </div>
-      <div class="look-actions">
+      <div class="look-actions" data-aos="fade-up" data-aos-delay="80">
         <button type="button" class="btn" id="btn-generate">✨ Generar look</button>
         <p class="total">Total del look: <strong id="look-total">0,00 $</strong></p>
       </div>
@@ -69,7 +76,7 @@
         <h2>Los más deseados</h2>
         <p>Las prendas mejor valoradas por las clientas.</p>
       </div>
-      <div class="swiper featured" data-aos="fade-up">
+      <div class="swiper featured" data-aos="zoom-in" data-aos-delay="80">
         <div class="swiper-wrapper" id="featured-wrap"></div>
         <div class="swiper-pagination"></div>
       </div>
@@ -82,12 +89,12 @@
         <h2>Catálogo</h2>
         <p>Busca o filtra por tipo de prenda.</p>
       </div>
-      <form class="search" role="search" id="search-form">
+      <form class="search" role="search" id="search-form" data-aos="fade-up" data-aos-delay="60">
         <label class="sr" for="q">Buscar prendas</label>
         <input id="q" type="search" placeholder="Busca «dress», «heels», «bag»…" autocomplete="off">
         <button class="btn" type="submit">Buscar</button>
       </form>
-      <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+      <div class="chips" id="chips" role="group" aria-label="Categorías" data-aos="fade-up" data-aos-delay="100"></div>
       <div id="catalog" class="grid" aria-live="polite"></div>
       <div id="catalog-msg" class="state-wrap" hidden></div>
       <div class="center">
@@ -100,7 +107,7 @@
       <div class="section-head" data-aos="fade-up">
         <h2>Tips de estilista</h2>
       </div>
-      <div class="accordion" data-aos="fade-up">
+      <div class="accordion" data-aos="fade-up" data-aos-delay="80">
         <h3><button type="button" class="acc-btn" aria-expanded="false">Un solo protagonista</button></h3>
         <div class="acc-panel">
           <p>Si el vestido es llamativo, deja las joyas discretas. Elige una pieza estrella por look.</p>
@@ -133,6 +140,9 @@
     </p>
   </footer>
 
+  <!-- Botón flotante para volver arriba (controlado con jQuery al hacer scroll) -->
+  <button type="button" class="back-top" id="back-top" aria-label="Volver arriba" hidden>↑</button>
+
   <!-- Modal de detalle del producto -->
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" hidden>
     <div class="modal-box">
@@ -143,10 +153,11 @@
     </div>
   </div>
 
-  <!-- Scripts: jQuery, AOS, Swiper y lógica propia -->
+  <!-- Scripts: jQuery, AOS, Swiper, Typed.js y lógica propia (siempre la última) -->
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>
