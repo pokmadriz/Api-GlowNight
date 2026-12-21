@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GlowNight · Lógica principal (Fetch API + jQuery + AOS + Swiper)
+   GlowNight · Lógica principal (Fetch API + jQuery + AOS + Swiper + Typed.js)
    API pública: DummyJSON (https://dummyjson.com/docs/products)
    ========================================================================== */
 
@@ -104,6 +104,13 @@ function stateBox(type, message, showRetry) {
   return '<div class="state ' + type + '">' + spinner + message + retryBtn + '</div>';
 }
 
+// Refresca AOS tras inyectar tarjetas dinámicas desde la API
+function refreshAOS() {
+  if (typeof AOS !== 'undefined' && typeof AOS.refresh === 'function') {
+    AOS.refresh();
+  }
+}
+
 // Si una imagen externa falla al cargar, se sustituye por el SVG de respaldo
 document.addEventListener(
   'error',
@@ -144,9 +151,10 @@ async function getCategoryProducts(category) {
    3. Generador de look (6 prendas combinables con candado y precio total)
    -------------------------------------------------------------------------- */
 
-function slotHTML(slot) {
+function slotHTML(slot, index) {
   const product = state.look[slot.key];
   const isLocked = Boolean(state.locked[slot.key]);
+  const delay = index * 55;
 
   if (!product) {
     return (
@@ -159,9 +167,11 @@ function slotHTML(slot) {
 
   const title = esc(product.title || 'Prenda sin título');
   return (
-    '<article class="slot ' + (isLocked ? 'locked' : '') + '" data-key="' + slot.key + '">' +
+    '<article class="slot ' + (isLocked ? 'locked' : '') + '" data-key="' + slot.key + '" data-aos="fade-up" data-aos-delay="' + delay + '">' +
       '<p class="slot-label">' + slot.label + '</p>' +
-      '<img src="' + esc(productImage(product)) + '" alt="' + title + '" loading="lazy" data-id="' + product.id + '">' +
+      '<div class="img-wrap">' +
+        '<img src="' + esc(productImage(product)) + '" alt="' + title + '" loading="lazy" data-id="' + product.id + '">' +
+      '</div>' +
       '<div class="slot-info">' +
         '<h3>' + title + '</h3>' +
         '<span class="price">' + money(product.price) + '</span>' +
@@ -181,6 +191,7 @@ function renderBoard() {
     0
   );
   $('#look-total').text(money(total));
+  refreshAOS();
 }
 
 async function rollSlot(slot) {
@@ -229,8 +240,9 @@ async function loadFeatured() {
       .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))
       .slice(0, 10);
 
+    // En el carrusel no aplicamos data-aos por tarjeta para evitar cortes en slides laterales
     $('#featured-wrap').html(
-      topRated.map(product => '<div class="swiper-slide">' + cardHTML(product) + '</div>').join('')
+      topRated.map(product => '<div class="swiper-slide">' + cardHTML(product, false, 0) + '</div>').join('')
     );
     $('#featured-msg').prop('hidden', true);
 
@@ -257,14 +269,19 @@ async function loadFeatured() {
    5. Catálogo con búsqueda, filtros por categoría y paginación
    -------------------------------------------------------------------------- */
 
-function cardHTML(product) {
+function cardHTML(product, animate, index) {
   const title = esc(product.title || 'Prenda sin título');
   const brand = esc(product.brand || 'Sin marca');
   const ratingText = product.rating != null ? String(product.rating) : 'Sin valorar';
+  const aosAttrs = animate
+    ? ' data-aos="fade-up" data-aos-delay="' + ((index % 4) * 65) + '"'
+    : '';
 
   return (
-    '<article class="card">' +
-      '<img src="' + esc(productImage(product)) + '" alt="' + title + '" loading="lazy" data-id="' + product.id + '">' +
+    '<article class="card"' + aosAttrs + '>' +
+      '<div class="img-wrap">' +
+        '<img src="' + esc(productImage(product)) + '" alt="' + title + '" loading="lazy" data-id="' + product.id + '">' +
+      '</div>' +
       '<div class="card-info">' +
         '<h3>' + title + '</h3>' +
         '<span>' + brand + ' · <span title="' + esc(ratingText) + '">' + stars(product.rating) + '</span></span>' +
@@ -293,7 +310,7 @@ function renderCatalog(appendMore) {
   const slice = state.items.slice(start, start + state.step);
   state.shown = start + slice.length;
 
-  const html = slice.map(cardHTML).join('');
+  const html = slice.map((product, idx) => cardHTML(product, true, idx)).join('');
   if (appendMore) {
     $('#catalog').append(html);
   } else {
@@ -301,6 +318,7 @@ function renderCatalog(appendMore) {
   }
 
   $('#btn-more').prop('hidden', state.shown >= state.items.length);
+  refreshAOS();
 }
 
 async function loadCatalog() {
@@ -457,14 +475,72 @@ async function addToLook(id) {
 }
 
 /* --------------------------------------------------------------------------
-   7. Inicialización y eventos con jQuery
+   7. Inicialización de librerías (AOS, Typed.js) y eventos con jQuery
    -------------------------------------------------------------------------- */
 
 $(function () {
-  // Librería externa 1: animaciones al hacer scroll (AOS)
-  AOS.init({ duration: 700, once: true });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Interacción jQuery 1: menú responsive hamburguesa
+  // Librería externa 1: animaciones al hacer scroll (AOS)
+  if (typeof AOS !== 'undefined') {
+    AOS.init({
+      duration: 650,
+      offset: 60,
+      once: true,
+      disable: reducedMotion
+    });
+  }
+
+  // Librería externa 2: efecto máquina de escribir en el hero (Typed.js)
+  if (!reducedMotion && typeof Typed !== 'undefined' && $('#typed-text').length) {
+    $('#typed-text').text('');
+    new Typed('#typed-text', {
+      strings: [
+        'Looks de fiesta en segundos',
+        'Vestidos, tacones y accesorios reales',
+        'Tu outfit perfecto para esta noche'
+      ],
+      typeSpeed: 55,
+      backSpeed: 30,
+      backDelay: 1800,
+      startDelay: 350,
+      loop: true
+    });
+  }
+
+  // Interacción jQuery 1: barra de progreso de scroll, cabecera dinámica y botón "Volver arriba"
+  const $header = $('#site-header');
+  const $progress = $('#scroll-progress');
+  const $backTop = $('#back-top');
+  let backTopVisible = false;
+
+  function updateScrollUI() {
+    const scrollTop = $(window).scrollTop();
+    const docHeight = $(document).height() - $(window).height();
+    const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+
+    $progress.css('width', pct + '%');
+    $header.toggleClass('is-scrolled', scrollTop > 40);
+
+    if (scrollTop > 350 && !backTopVisible) {
+      backTopVisible = true;
+      $backTop.prop('hidden', false).stop(true, true).fadeIn(200);
+    } else if (scrollTop <= 350 && backTopVisible) {
+      backTopVisible = false;
+      $backTop.stop(true, true).fadeOut(200, function () {
+        $(this).prop('hidden', true);
+      });
+    }
+  }
+
+  $(window).on('scroll', updateScrollUI);
+  updateScrollUI();
+
+  $backTop.on('click', function () {
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  });
+
+  // Interacción jQuery 2: menú responsive hamburguesa
   $('.menu-btn').on('click', function () {
     const isOpen = $(this).toggleClass('open').hasClass('open');
     $(this).attr('aria-expanded', isOpen);
@@ -484,7 +560,7 @@ $(function () {
     }
   });
 
-  // Interacción jQuery 2: acordeón de tips de estilista
+  // Interacción jQuery 3: acordeón de tips de estilista
   $('.acc-btn').on('click', function () {
     const isOpen = $(this).attr('aria-expanded') === 'true';
     $('.acc-btn').attr('aria-expanded', false);
@@ -495,7 +571,7 @@ $(function () {
     }
   });
 
-  // Interacción jQuery 3: modal de detalle, galería de miniaturas y pestañas
+  // Interacción jQuery 4: modal de detalle, galería de miniaturas y pestañas
   $(document).on('click', 'img[data-id]', function () {
     openDetail($(this).data('id'));
   });
