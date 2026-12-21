@@ -1,104 +1,152 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GlowNight · Tu look perfecto para salir de fiesta</title>
-<meta name="description" content="GlowNight crea el look de fiesta perfecto con prendas y accesorios reales de mujer.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.css">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlowNight · Tu look perfecto para salir de fiesta</title>
+  <meta name="description" content="GlowNight crea el look de fiesta perfecto con prendas y accesorios reales de mujer.">
+
+  <!-- Tipografías Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+
+  <!-- Librerías externas CSS: AOS y Swiper -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.css">
+
+  <!-- Hoja de estilos propia -->
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="#inicio">Glow<span>Night</span></a>
-  <button class="menu-btn" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
-  <nav class="main-nav" aria-label="Principal">
-    <a href="#look">Crea tu look</a>
-    <a href="#destacados">Los más deseados</a>
-    <a href="#catalogo">Catálogo</a>
-    <a href="#tips">Tips</a>
-  </nav>
-</header>
 
-<main id="inicio">
-  <section class="hero">
-    <div class="hero-text" data-aos="fade-up">
-      <p class="eyebrow">Stylist de noche · datos en vivo</p>
-      <h1>Esta noche, <em>brilla</em>.</h1>
-      <p>Vestidos, zapatos, bolsos y joyas reales. Pulsa un botón y GlowNight monta tu look completo.</p>
-      <a class="btn" href="#look">Crear mi look</a>
+  <!-- Cabecera fija y menú de navegación responsive -->
+  <header class="site-header">
+    <a class="logo" href="#inicio">Glow<span>Night</span></a>
+    <button type="button" class="menu-btn" aria-label="Abrir menú" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href="#look">Crea tu look</a>
+      <a href="#destacados">Los más deseados</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#tips">Tips</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+
+    <!-- Sección Hero -->
+    <section class="hero">
+      <div class="hero-text" data-aos="fade-up">
+        <p class="eyebrow">Stylist de noche · datos en vivo</p>
+        <h1>Esta noche, <em>brilla</em>.</h1>
+        <p>Vestidos, zapatos, bolsos y joyas reales. Pulsa un botón y GlowNight monta tu look completo.</p>
+        <a class="btn" href="#look">Crear mi look</a>
+      </div>
+      <div class="hero-orb" aria-hidden="true"></div>
+    </section>
+
+    <!-- Sección Generador de Look -->
+    <section id="look" class="section">
+      <div class="section-head" data-aos="fade-up">
+        <h2>Tu look perfecto</h2>
+        <p>Bloquea 🔒 lo que te encanta y vuelve a generar el resto.</p>
+      </div>
+      <div class="look-actions">
+        <button type="button" class="btn" id="btn-generate">✨ Generar look</button>
+        <p class="total">Total del look: <strong id="look-total">0,00 $</strong></p>
+      </div>
+      <div id="board" class="board" aria-live="polite"></div>
+      <div id="board-msg" class="state-wrap" hidden></div>
+    </section>
+
+    <!-- Sección Carrusel de Destacados (Swiper) -->
+    <section id="destacados" class="section alt">
+      <div class="section-head" data-aos="fade-up">
+        <h2>Los más deseados</h2>
+        <p>Las prendas mejor valoradas por las clientas.</p>
+      </div>
+      <div class="swiper featured" data-aos="fade-up">
+        <div class="swiper-wrapper" id="featured-wrap"></div>
+        <div class="swiper-pagination"></div>
+      </div>
+      <div id="featured-msg" class="state-wrap" hidden></div>
+    </section>
+
+    <!-- Sección Catálogo con buscador, filtros y paginación -->
+    <section id="catalogo" class="section">
+      <div class="section-head" data-aos="fade-up">
+        <h2>Catálogo</h2>
+        <p>Busca o filtra por tipo de prenda.</p>
+      </div>
+      <form class="search" role="search" id="search-form">
+        <label class="sr" for="q">Buscar prendas</label>
+        <input id="q" type="search" placeholder="Busca «dress», «heels», «bag»…" autocomplete="off">
+        <button class="btn" type="submit">Buscar</button>
+      </form>
+      <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+      <div id="catalog" class="grid" aria-live="polite"></div>
+      <div id="catalog-msg" class="state-wrap" hidden></div>
+      <div class="center">
+        <button type="button" class="btn ghost" id="btn-more" hidden>Cargar más</button>
+      </div>
+    </section>
+
+    <!-- Sección Acordeón de Tips (jQuery) -->
+    <section id="tips" class="section alt">
+      <div class="section-head" data-aos="fade-up">
+        <h2>Tips de estilista</h2>
+      </div>
+      <div class="accordion" data-aos="fade-up">
+        <h3><button type="button" class="acc-btn" aria-expanded="false">Un solo protagonista</button></h3>
+        <div class="acc-panel">
+          <p>Si el vestido es llamativo, deja las joyas discretas. Elige una pieza estrella por look.</p>
+        </div>
+
+        <h3><button type="button" class="acc-btn" aria-expanded="false">Zapatos que aguanten la noche</button></h3>
+        <div class="acc-panel">
+          <p>Prioriza la comodidad: una buena valoración en el catálogo es tu mejor pista.</p>
+        </div>
+
+        <h3><button type="button" class="acc-btn" aria-expanded="false">Bolso pequeño, noche grande</button></h3>
+        <div class="acc-panel">
+          <p>Un clutch o bolso mini lo lleva todo: móvil, labial y tarjeta.</p>
+        </div>
+
+        <h3><button type="button" class="acc-btn" aria-expanded="false">¿De dónde salen los datos?</button></h3>
+        <div class="acc-panel">
+          <p>De la API pública DummyJSON: cada pieza se pide en directo con fetch().</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="site-footer">
+    <p>
+      GlowNight · Proyecto final Diseño Web Avanzado · UDIT 2026/27 ·
+      Datos: <a href="https://dummyjson.com/docs/products" target="_blank" rel="noopener">DummyJSON</a>
+    </p>
+  </footer>
+
+  <!-- Modal de detalle del producto -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" hidden>
+    <div class="modal-box">
+      <button type="button" class="modal-close" aria-label="Cerrar">×</button>
+      <div id="modal-body">
+        <h2 id="m-title" class="sr">Detalle de prenda</h2>
+      </div>
     </div>
-    <div class="hero-orb" aria-hidden="true"></div>
-  </section>
-
-  <section id="look" class="section">
-    <div class="section-head" data-aos="fade-up">
-      <h2>Tu look perfecto</h2>
-      <p>Bloquea 🔒 lo que te encanta y vuelve a generar el resto.</p>
-    </div>
-    <div class="look-actions">
-      <button class="btn" id="btn-generate">✨ Generar look</button>
-      <p class="total">Total del look: <strong id="look-total">0,00 $</strong></p>
-    </div>
-    <div id="board" class="board" aria-live="polite"></div>
-    <p id="board-msg" class="state" hidden></p>
-  </section>
-
-  <section id="destacados" class="section alt">
-    <div class="section-head" data-aos="fade-up"><h2>Los más deseados</h2><p>Las prendas mejor valoradas por las clientas.</p></div>
-    <div class="swiper featured" data-aos="fade-up">
-      <div class="swiper-wrapper" id="featured-wrap"></div>
-      <div class="swiper-pagination"></div>
-    </div>
-    <p id="featured-msg" class="state" hidden></p>
-  </section>
-
-  <section id="catalogo" class="section">
-    <div class="section-head" data-aos="fade-up"><h2>Catálogo</h2><p>Busca o filtra por tipo de prenda.</p></div>
-    <form class="search" role="search" id="search-form">
-      <label class="sr" for="q">Buscar</label>
-      <input id="q" type="search" placeholder="Busca «dress», «heels», «bag»…" autocomplete="off">
-      <button class="btn" type="submit">Buscar</button>
-    </form>
-    <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
-    <div id="catalog" class="grid" aria-live="polite"></div>
-    <p id="catalog-msg" class="state" hidden></p>
-    <div class="center"><button class="btn ghost" id="btn-more" hidden>Cargar más</button></div>
-  </section>
-
-  <section id="tips" class="section alt">
-    <div class="section-head" data-aos="fade-up"><h2>Tips de estilista</h2></div>
-    <div class="accordion" data-aos="fade-up">
-      <h3><button class="acc-btn" aria-expanded="false">Un solo protagonista</button></h3>
-      <div class="acc-panel"><p>Si el vestido es llamativo, deja las joyas discretas. Elige una pieza estrella por look.</p></div>
-      <h3><button class="acc-btn" aria-expanded="false">Zapatos que aguanten la noche</button></h3>
-      <div class="acc-panel"><p>Prioriza la comodidad: una buena valoración en el catálogo es tu mejor pista.</p></div>
-      <h3><button class="acc-btn" aria-expanded="false">Bolso pequeño, noche grande</button></h3>
-      <div class="acc-panel"><p>Un clutch o bolso mini lo lleva todo: móvil, labial y tarjeta.</p></div>
-      <h3><button class="acc-btn" aria-expanded="false">¿De dónde salen los datos?</button></h3>
-      <div class="acc-panel"><p>De la API pública DummyJSON: cada pieza se pide en directo con fetch().</p></div>
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <p>GlowNight · Proyecto final Diseño Web Avanzado · UDIT 2026/27 · Datos: <a href="https://dummyjson.com/docs/products" target="_blank" rel="noopener">DummyJSON</a></p>
-</footer>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" hidden>
-  <div class="modal-box">
-    <button class="modal-close" aria-label="Cerrar">×</button>
-    <div id="modal-body"></div>
   </div>
-</div>
 
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"></script>
-<script src="js/script.js"></script>
+  <!-- Scripts: jQuery, AOS, Swiper y lógica propia -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"></script>
+  <script src="js/script.js"></script>
 </body>
 </html>
